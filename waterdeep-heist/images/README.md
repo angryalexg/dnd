@@ -16,3 +16,9 @@ waterdeep-heist/images/session-06/
 - Easiest way: open the folder on github.com, then **Add file → Upload files**, drag the images in, and commit to `main`
 - New images appear on the site within a minute or two (after GitHub Pages redeploys)
 - Keep images under ~2 MB each if you can (WebP or JPG at ~1600px wide is plenty) so mobile loads fast
+
+## Hero images
+
+Each session's main hero image lives in `images/hero/session-0N.webp` and shows at the very top of that session's tab
+(above the title). To add or replace one, drop a file with that exact name (e.g. `session-07.webp`) into `images/hero/`.
+Hero images are kept out of the `session-0N/` folders so they don't duplicate in the carousel.
