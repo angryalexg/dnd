@@ -1,7 +1,7 @@
 # Illustrated recap images
 
 Drop each session's images into its folder and they show up automatically in the
-**Illustrated Recap** carousel at the top of that session's tab. No code changes needed.
+**Illustrated Recap** gallery below that session's plot summary. No code changes needed.
 
 ```
 waterdeep-heist/images/session-01/
