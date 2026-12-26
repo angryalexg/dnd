@@ -371,16 +371,14 @@
   .sec-list a{ font-size:16px; padding:10px 12px; }
 
   /* ---------- Illustrated recap gallery ---------- */
-  .gallery .car{ position:relative; display:flex; align-items:center; gap:8px; }
-  .gallery figure{ margin:0; flex:1; text-align:center; touch-action: pan-y; }
-  .gallery figure img{ width:100%; max-height:70vh; object-fit:contain; border-radius:6px; border:1px solid var(--card-line); background:#000; cursor: zoom-in; display:block; }
-  .gallery figcaption{ font-size:14px; font-style:italic; color: var(--parchment-dim); margin-top:8px; min-height:1.4em; }
+  .gal-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .gal-grid::after{ content:''; flex-grow:1000000; }
+  .gal-grid button{ flex:1 1 200px; padding:0; border:1px solid var(--card-line); border-radius:6px; overflow:hidden; background:#000; cursor:zoom-in; }
+  .gal-grid button:hover, .gal-grid button:focus-visible{ border-color: var(--brass); }
+  .gal-grid img{ width:100%; height:100%; object-fit:cover; display:block; }
+  @media (max-width:600px){ .gal-grid{ gap:6px; } }
   .car-btn{ flex:0 0 auto; width:36px; height:36px; border-radius:50%; border:1px solid var(--card-line); background: var(--card); color: var(--parchment); font-size:20px; cursor:pointer; line-height:1; }
   .car-btn:hover{ border-color: var(--brass); color: var(--brass); }
-  .car-thumbs{ display:flex; gap:6px; overflow-x:auto; padding:10px 0 2px; }
-  .car-thumbs img{ height:54px; width:80px; object-fit:cover; border-radius:4px; border:2px solid transparent; opacity:.6; cursor:pointer; flex:0 0 auto; }
-  .car-thumbs img.active{ border-color: var(--brass); opacity:1; }
-  .car-count{ text-align:center; font-family:"Cinzel", serif; font-size:11px; letter-spacing:0.06em; color: var(--parchment-dim); margin-top:4px; }
   .lightbox{ position:fixed; inset:0; background: rgba(0,0,0,0.92); z-index:80; display:none; align-items:center; justify-content:center; flex-direction:column; padding:16px; touch-action: pan-y; }
   .lightbox.open{ display:flex; }
   .lightbox img{ max-width:96vw; max-height:82vh; object-fit:contain; }
@@ -2443,24 +2441,24 @@
       if (!files.length) return;
       var sec = document.createElement('section');
       sec.className = 'block gallery'; sec.id = 'gal-' + id;
-      sec.innerHTML = '<h3 class="head">Illustrated Recap<span class="rule"></span></h3><div class="car"><button class="car-btn" aria-label="Previous">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="car-btn" aria-label="Next">›</button></div><div class="car-thumbs"></div><div class="car-count"></div>';
-      var head = sess.querySelector('.session-head'); head.parentNode.insertBefore(sec, head.nextSibling);
+      sec.innerHTML = '<h3 class="head">Illustrated Recap<span class="rule"></span></h3><div class="gal-grid"></div>';
+      // sits right after the plot summary so the story still comes first
+      var plot = sess.querySelector('.block'); plot.parentNode.insertBefore(sec, plot.nextSibling);
       var urls = files.map(function(n){ return 'images/' + id + '/' + encodeURIComponent(n); });
-      var caps = files.map(prettyCap), idx = 0;
-      var img = sec.querySelector('figure img'), cap = sec.querySelector('figcaption'), cnt = sec.querySelector('.car-count'), th = sec.querySelector('.car-thumbs');
-      urls.forEach(function(u, i){ var t = document.createElement('img'); t.src = u; t.loading = 'lazy'; t.alt = caps[i]; t.onclick = function(){ show(i); }; th.appendChild(t); });
-      function show(i){
-        idx = (i + urls.length) % urls.length;
-        img.src = urls[idx]; img.alt = caps[idx]; cap.textContent = caps[idx];
-        cnt.textContent = (idx + 1) + ' / ' + urls.length;
-        Array.prototype.forEach.call(th.children, function(t, j){ t.classList.toggle('active', j === idx); });
-        var a = th.children[idx]; if (a && a.scrollIntoView) { try { th.scrollTo({ left: a.offsetLeft - th.clientWidth/2 + a.clientWidth/2, behavior:'smooth' }); } catch(e){} }
-      }
-      var btns = sec.querySelectorAll('.car > .car-btn');
-      btns[0].onclick = function(){ show(idx - 1); }; btns[1].onclick = function(){ show(idx + 1); };
-      img.onclick = function(){ openLb(urls, caps, idx); };
-      swipe(sec.querySelector('figure'), function(d){ show(idx + d); });
-      show(0);
+      var caps = files.map(prettyCap), grid = sec.querySelector('.gal-grid');
+      var rowH = window.innerWidth < 600 ? 130 : 210;
+      urls.forEach(function(u, i){
+        var btn = document.createElement('button'), img = document.createElement('img');
+        btn.type = 'button'; btn.setAttribute('aria-label', 'Enlarge image ' + (i + 1) + ' of ' + urls.length);
+        img.alt = caps[i] || ('Illustration ' + (i + 1)); img.loading = 'lazy';
+        // size each tile by the picture's own shape, so rows fill without cropping faces
+        function fit(r){ btn.style.flexGrow = r; btn.style.flexBasis = (r * rowH) + 'px'; btn.style.aspectRatio = r; }
+        fit(1.33);
+        img.onload = function(){ fit(img.naturalWidth / img.naturalHeight); };
+        img.src = u; btn.appendChild(img);
+        btn.onclick = function(){ openLb(urls, caps, i); };
+        grid.appendChild(btn);
+      });
       if (currentSession === id) buildSectionNav(id);
     });
   }
